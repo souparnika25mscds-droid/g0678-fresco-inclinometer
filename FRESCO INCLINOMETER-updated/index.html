@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G0678: FRESCO INCLINOMETER</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD Bar -->
+    <header id="hud" class="hud hidden" aria-label="Game Heads-Up Display">
+      <div class="hud-group hud-left">
+        <div class="hud-badge">
+          <span class="hud-label">OBSERVATORY</span>
+          <span id="hudLevel" class="hud-value">I · The First Switchback</span>
+        </div>
+        <div class="hud-badge hud-meter-badge">
+          <span class="hud-label">BALANCE</span>
+          <span id="hudBalance" class="hud-value mono">100%</span>
+        </div>
+        <div class="hud-badge hud-meter-badge">
+          <img src="assets/crystal.svg" alt="" class="hud-icon" />
+          <div class="meter-stack">
+            <div class="meter-head">
+              <span class="hud-label">STABILITY</span>
+              <span id="hudStability" class="hud-value mono">100%</span>
+            </div>
+            <div class="meter-track"><div id="hudStabilityBar" class="meter-fill stability-fill"></div></div>
+          </div>
+        </div>
+        <div class="hud-badge hud-meter-badge">
+          <div class="meter-stack">
+            <div class="meter-head">
+              <span class="hud-label">PLASTER DRYING</span>
+              <span id="hudPlaster" class="hud-value mono">0%</span>
+            </div>
+            <div class="meter-track"><div id="hudPlasterBar" class="meter-fill plaster-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-center">
+        <div class="inclinometer-pill objective-pill" title="Current Objective">
+          <span class="hud-label">OBJECTIVE</span>
+          <span id="hudObjective" class="hud-value">Grade switchback &amp; balance crystal</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">TIMER</span>
+          <span id="hudTimer" class="hud-value mono">0.0s</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">SCORE</span>
+          <span id="hudScore" class="hud-value mono">0</span>
+        </div>
+        <div class="hud-badge">
+          <span class="hud-label">LIVES</span>
+          <span id="hudLives" class="hud-value">♦♦♦</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-right">
+        <button id="btnHudSound" class="hud-btn" type="button" title="Toggle Sound (M)">🔊 Sound: ON</button>
+        <button id="btnHudPause" class="hud-btn" type="button" title="Pause Game (P / Esc)">⏸ Pause</button>
+        <button id="btnHudRestart" class="hud-btn" type="button" title="Restart Level (R)">↻ Restart</button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main id="stageContainer" class="stage-container">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- Main Menu Overlay -->
+      <section id="menuScreen" class="overlay active" aria-label="Main Menu">
+        <div class="panel menu-panel">
+          <img src="assets/emblem.svg" alt="Fresco Inclinometer Emblem" class="menu-emblem" />
+          <p class="eyebrow">CELESTIAL OBSERVATORY ARCHIVE · G0678</p>
+          <h1 class="game-title">FRESCO INCLINOMETER</h1>
+          <p class="subtitle">
+            Balance ancient dome scaffolds, place golden counterweights, and harvest cosmic crystal payloads above the abyss.
+          </p>
+          <div class="menu-actions">
+            <button id="btnStartGame" class="btn btn-primary" type="button">Play</button>
+            <button id="btnLevelSelect" class="btn btn-secondary" type="button">Level Selection</button>
+            <button id="btnInstructions" class="btn btn-secondary" type="button">Instructions</button>
+            <button id="btnSettings" class="btn btn-secondary" type="button">Settings</button>
+            <button id="btnMenuSound" class="btn btn-ghost" type="button">🔊 Sound: ON</button>
+          </div>
+          <p class="menu-hint">Controls: <kbd>A</kbd>/<kbd>←</kbd> <kbd>D</kbd>/<kbd>→</kbd> Tilt · <kbd>W</kbd>/<kbd>↑</kbd> Adjust Scaffold · <kbd>Space</kbd> Confirm · <kbd>Mouse Drag</kbd> Balance</p>
+        </div>
+      </section>
+
+      <!-- Level Selection Overlay -->
+      <section id="levelSelectScreen" class="overlay" aria-label="Level Selection">
+        <div class="panel wide-panel">
+          <p class="eyebrow">CELESTIAL CHARTS</p>
+          <h2 class="panel-title">Select Observatory Level</h2>
+          <div id="levelGrid" class="level-grid"></div>
+          <div class="panel-footer">
+            <button id="btnBackFromLevels" class="btn btn-ghost" type="button">← Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Instructions Overlay -->
+      <section id="instructionsScreen" class="overlay" aria-label="Instructions">
+        <div class="panel wide-panel">
+          <p class="eyebrow">ARTISAN'S CODEX</p>
+          <h2 class="panel-title">How to Play</h2>
+          <div class="instructions-grid">
+            <div class="inst-card">
+              <h3>⌨️ Keyboard &amp; Mouse Controls</h3>
+              <ul>
+                <li><strong>Tilt Left / Right:</strong> <kbd>A</kbd> / <kbd>←</kbd> and <kbd>D</kbd> / <kbd>→</kbd></li>
+                <li><strong>Adjust Scaffold:</strong> <kbd>W</kbd> or <kbd>↑</kbd></li>
+                <li><strong>Confirm Adjustment:</strong> <kbd>Space</kbd></li>
+                <li><strong>Mouse Balance:</strong> Click &amp; drag anywhere on the balance dial or canvas to tilt smoothly.</li>
+                <li><strong>Pause / Restart / Mute:</strong> <kbd>P</kbd> or <kbd>Esc</kbd> / <kbd>R</kbd> / <kbd>M</kbd></li>
+              </ul>
+            </div>
+            <div class="inst-card">
+              <h3>⚖️ Inclinometer &amp; Crystal</h3>
+              <ul>
+                <li>Keep the fragile <strong>Crystal Payload</strong> centered on your plaster-mosaic balance beam.</li>
+                <li>Steep switchback slopes naturally tip your rig—counter-tilt continuously to prevent the crystal from sliding off!</li>
+                <li>Losing the crystal costs <strong>1 Life</strong>.</li>
+              </ul>
+            </div>
+            <div class="inst-card">
+              <h3>🧱 Scaffolds &amp; Plaster Drying</h3>
+              <ul>
+                <li>At each switchback node, press <kbd>W</kbd>/<kbd>↑</kbd> to align the <strong>Adjustable Scaffold</strong> into the golden target zone, then press <kbd>Space</kbd> to confirm.</li>
+                <li>Watch the <strong>Plaster Drying Meter</strong>—when plaster reaches 100% dry, it cracks! Confirm a scaffold or reposition quickly to apply fresh wet plaster.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <button id="btnBackFromInstructions" class="btn btn-primary" type="button">Got It · Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Overlay -->
+      <section id="settingsScreen" class="overlay" aria-label="Settings">
+        <div class="panel compact-panel">
+          <p class="eyebrow">OBSERVATORY PREFERENCES</p>
+          <h2 class="panel-title">Settings</h2>
+          <div class="menu-actions">
+            <button id="btnSettingsSound" class="btn btn-secondary" type="button">🔊 Sound: ON</button>
+            <button id="btnSettingsMusic" class="btn btn-secondary" type="button">🎵 Music: ON</button>
+            <button id="btnRequestReset" class="btn btn-danger" type="button">Reset All Progress</button>
+          </div>
+          <div id="resetConfirmBox" class="confirm-box hidden">
+            <p class="confirm-text">Are you sure you want to erase all unlocked levels and best scores?</p>
+            <div class="confirm-actions">
+              <button id="btnConfirmReset" class="btn btn-danger" type="button">Yes, Reset</button>
+              <button id="btnCancelReset" class="btn btn-ghost" type="button">Cancel</button>
+            </div>
+          </div>
+          <div class="panel-footer" style="margin-top: 18px;">
+            <button id="btnBackFromSettings" class="btn btn-ghost" type="button">← Back to Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseScreen" class="overlay" aria-label="Paused">
+        <div class="panel compact-panel">
+          <p class="eyebrow">TIME SUSPENDED</p>
+          <h2 class="panel-title">Expedition Paused</h2>
+          <div class="menu-actions">
+            <button id="btnResume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btnPauseRestart" class="btn btn-secondary" type="button">Restart Level</button>
+            <button id="btnPauseLevels" class="btn btn-secondary" type="button">Level Selection</button>
+            <button id="btnPauseSound" class="btn btn-ghost" type="button">🔊 Sound: ON</button>
+            <button id="btnPauseMenu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="levelCompleteScreen" class="overlay" aria-label="Level Complete">
+        <div class="panel compact-panel">
+          <p id="completeEyebrow" class="eyebrow">SANCTUARY HARMONIZED</p>
+          <h2 id="completeTitle" class="panel-title">Level Complete!</h2>
+          <p id="completeSummary" class="subtitle"></p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">RATING</span>
+              <span id="completeRating" class="stat-value">S</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span id="completeScore" class="stat-value mono">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">BEST</span>
+              <span id="completeBest" class="stat-value mono">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">TIME</span>
+              <span id="completeTime" class="stat-value mono">0.0s</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">STABILITY</span>
+              <span id="completeCrystals" class="stat-value mono">100%</span>
+            </div>
+          </div>
+          <div class="menu-actions">
+            <button id="btnNextLevel" class="btn btn-primary" type="button">Next Observatory →</button>
+            <button id="btnReplayLevel" class="btn btn-secondary" type="button">Replay Level</button>
+            <button id="btnCompleteMenu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="gameOverScreen" class="overlay" aria-label="Game Over">
+        <div class="panel compact-panel">
+          <p class="eyebrow danger-text">SCAFFOLD INTEGRITY LOST</p>
+          <h2 class="panel-title">Expedition Failed</h2>
+          <p id="gameOverReason" class="subtitle">You drifted into the cosmic void.</p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span id="gameOverScore" class="stat-value mono">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">CRYSTALS</span>
+              <span id="gameOverCrystals" class="stat-value mono">0/3</span>
+            </div>
+          </div>
+          <div class="menu-actions">
+            <button id="btnRetryLevel" class="btn btn-primary" type="button">Try Again (R)</button>
+            <button id="btnGameOverLevels" class="btn btn-secondary" type="button">Level Selection</button>
+            <button id="btnGameOverMenu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Victory Overlay (After Level 5) -->
+      <section id="victoryScreen" class="overlay" aria-label="Grand Victory">
+        <div class="panel">
+          <img src="assets/emblem.svg" alt="Celestial Dome Emblem" class="menu-emblem" />
+          <p class="eyebrow">CELESTIAL OBSERVATORY RESTORED</p>
+          <h2 class="game-title">GRAND VICTORY!</h2>
+          <p class="subtitle">
+            You mastered all five observatories, stabilized the Grand Dome inclinometer network, and delivered the fragile crystal payload without tipping.
+          </p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">FINAL SCORE</span>
+              <span id="victoryScore" class="stat-value mono">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">LEVEL 5 TIME</span>
+              <span id="victoryTime" class="stat-value mono">0.0s</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">STABILITY</span>
+              <span id="victoryStability" class="stat-value mono">100%</span>
+            </div>
+          </div>
+          <div class="menu-actions">
+            <button id="btnVictoryReplay" class="btn btn-primary" type="button">Play Again from Level 1</button>
+            <button id="btnVictoryLevels" class="btn btn-secondary" type="button">Level Selection</button>
+            <button id="btnVictoryMenu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
