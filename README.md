@@ -3,7 +3,7 @@ G0678: Fresco Inclinometer – A Hard 2D Space Balance Game built using HTML5 Ca
 
 
 
-Gameplay Objective
+
 Master the plaster-mosaic inclinometer to grade steep switchbacks without tipping loads before drying lime plaster overwhelm the stage.
 Level 1 Focus
 Guided starter stage: practice using the plaster-mosaic inclinometer to grade steep switchbacks without tipping loads across a calm section of renaissance dome scaffolds.
