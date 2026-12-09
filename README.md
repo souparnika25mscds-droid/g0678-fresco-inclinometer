@@ -9,7 +9,7 @@ G0678: Fresco Inclinometer – A Hard 2D Space Balance Game built using HTML5 Ca
 
 
 
-Game Description
+
 Control plaster-mosaic inclinometer networks within renaissance dome scaffolds to grade steep switchbacks without tipping loads while keeping a fragile crystal payload centered on a tilting beam, timing every adjustment around drying lime plaster.
 Gameplay Objective
 Master the plaster-mosaic inclinometer to grade steep switchbacks without tipping loads before drying lime plaster overwhelm the stage.
