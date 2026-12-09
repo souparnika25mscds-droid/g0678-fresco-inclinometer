@@ -7,6 +7,3 @@ G0678: Fresco Inclinometer – A Hard 2D Space Balance Game built using HTML5 Ca
 
 
 
-Single-screen 2D HTML5 Canvas/JS scene with custom state variables, sprite collisions, and HUD feedback.
-12-Hour Scope
-Two distinct playable levels, keyboard/mouse input, clear win/lose states, and instant restart.
